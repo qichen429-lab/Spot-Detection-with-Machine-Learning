@@ -41,7 +41,7 @@ from tensorflow.keras.layers import (
 )
 from tensorflow.keras.preprocessing.sequence import pad_sequences
 
-from train_model import build_model, focal_loss, preprocess_lc, set_seeds
+from train import build_model, focal_loss, preprocess_lc, set_seeds
 
 
 def is_edge_meta(row: pd.Series) -> bool:
