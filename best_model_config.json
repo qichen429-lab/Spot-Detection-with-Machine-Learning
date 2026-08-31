@@ -1,0 +1,6 @@
+{
+  "label": "has_crossing",
+  "level_max": 10,
+  "threshold": 0.46,
+  "arch": "multiscale_tcn"
+}

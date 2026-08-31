@@ -5,3 +5,4 @@ scikit-learn>=1.3
 scipy>=1.11
 tqdm>=4.65
 tensorflow>=2.15
+keras>=3.15
