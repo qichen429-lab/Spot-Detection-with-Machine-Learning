@@ -171,7 +171,7 @@ def pad_batch(seqs: list[np.ndarray]) -> np.ndarray:
 
 
 def test_dataframe(cfg: dict | None = None) -> pd.DataFrame:
-    """Held-out 20% test split (same protocol as predict.py / export_error_examples)."""
+    """Held-out 20% test split (same protocol as predict.py)."""
     cfg = cfg or load_config()
     label = cfg["label"]
     level_max = int(cfg.get("level_max", 10))
