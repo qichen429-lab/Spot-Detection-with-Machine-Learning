@@ -1,4 +1,4 @@
-"""Shared helpers for classifier eval / saliency / calibration."""
+"""Shared helpers for classifier train and eval."""
 
 from __future__ import annotations
 

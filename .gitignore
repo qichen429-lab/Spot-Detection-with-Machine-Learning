@@ -23,7 +23,6 @@ model_config.json
 edge_pipeline_config.json
 predictions.csv
 figures/
-error_analysis/figures/
 
 # Data (OneDrive / local)
 **/dataset/metadata.csv

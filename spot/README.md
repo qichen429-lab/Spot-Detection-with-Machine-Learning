@@ -30,27 +30,14 @@ See [dataset/README.md](dataset/README.md).
 ```bash
 python train.py                 # -> best_model.keras + best_model_config.json
 python predict.py               # evaluate on held-out 20% test split
-python export_error_examples.py # FN/FP light-curve plots (Desktop)
 ```
 
-### 2. Saliency (false positives) + probability calibration
-
-```bash
-python saliency_fp.py                    # FP saliency overlays -> figures/saliency_fp/
-python calibrate_probs.py                # reliability + ECE -> figures/calibration/
-python calibrate_probs.py --fit-temperature   # optional: val-fit T, report cal ECE
-```
-
-Saliency: gradient of `P(has_crossing)` w.r.t. the model input (1D), for high-confidence FPs.  
-Calibration: when the model says ~80%, check whether ~80% of those are true crossings (reliability diagram + ECE).
-
-### 3. Train U-Net + run pipeline
+### 2. Train U-Net + run pipeline
 
 ```bash
 cd segmentation
 python train_unet.py            # -> ../unet_model.keras
 python run_pipeline.py          # classifier → U-Net → mean Jaccard
-python plot_pipeline_errors.py  # FN/FP / bad-Jaccard plots
 ```
 
 ## Layout
@@ -60,17 +47,13 @@ spot-detect/
 ├── train.py                      # classifier train (multi-scale CNN + TCN)
 ├── predict.py                    # classifier eval
 ├── spot_common.py                # shared load / preprocess / test split
-├── saliency_fp.py                # FP saliency maps
-├── calibrate_probs.py            # reliability diagram + ECE
 ├── best_model.keras              # trained classifier (local)
 ├── best_model_config.json
 ├── unet_model.keras              # trained U-Net (local)
-├── figures/                      # saliency_fp/ + calibration/ (generated)
 ├── segmentation/
 │   ├── segmentation_data.py      # load LC + masks/*.npy
 │   ├── train_unet.py
-│   ├── run_pipeline.py
-│   └── plot_pipeline_errors.py
+│   └── run_pipeline.py
 └── dataset/
     ├── metadata.csv
     ├── lightcurves/
