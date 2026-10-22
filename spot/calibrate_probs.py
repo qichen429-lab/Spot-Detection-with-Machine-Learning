@@ -189,12 +189,7 @@ def load_full_xy(cfg: dict) -> tuple[np.ndarray, np.ndarray, pd.DataFrame]:
     level_max = int(cfg.get("level_max", 10))
     meta = pd.read_csv(sc.META_PATH)
     meta = meta[meta.level <= level_max].reset_index(drop=True)
-    X = []
-    for name in meta["name"]:
-        flux, _ = sc.load_flux_mask(name)
-        x, _ = sc.preprocess_flux(flux)
-        X.append(x)
-    X = sc.pad_batch(X)
+    X = np.stack([sc.classifier_window(name)[0] for name in meta["name"]]).astype(np.float32)
     y = meta[label].astype(int).values
     return X, y, meta
 

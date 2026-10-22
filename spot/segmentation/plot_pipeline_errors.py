@@ -42,9 +42,9 @@ from segmentation_data import (  # noqa: E402
     MAX_LEN,
     PROJECT,
     load_mask,
-    normalize_flux,
     preprocess_series,
 )
+from spot_common import classifier_window  # noqa: E402
 
 DEFAULT_OUT = ROOT / "figures" / "pipeline_errors"
 PAD = dict(maxlen=MAX_LEN, padding="post", truncating="post", dtype="float32")
@@ -92,15 +92,14 @@ def build_arrays(meta: pd.DataFrame, lc_dir: Path):
         flux_raw = lc["flux_noisy"].values.astype(np.float32)
         mask_raw = load_mask(row["name"])
 
-        f_cls = normalize_flux(flux_raw)
-        x_cls.append(np.stack([f_cls, np.gradient(f_cls)], axis=-1))
+        x_cls.append(classifier_window(row["name"])[0])
 
         f_unet, mask_roll = preprocess_series(flux_raw, mask_raw)
         x_unet.append(np.stack([f_unet, np.gradient(f_unet)], axis=-1))
         y_mask.append((mask_roll == 1).astype(np.float32))
         raw_rows.append({"flux_raw": flux_raw, "mask_raw": mask_raw, "time": lc["time_days"].values})
 
-    x_cls = pad_sequences(x_cls, **PAD)
+    x_cls = np.stack(x_cls).astype(np.float32)
     x_unet = pad_sequences(x_unet, **PAD)
     y_mask = pad_sequences(y_mask, **PAD)[..., np.newaxis]
     return x_cls, x_unet, y_mask, raw_rows

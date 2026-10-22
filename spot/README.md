@@ -8,7 +8,7 @@ Two-stage pipeline on synthetic light curves:
 ## Quick start
 
 ```bash
-cd "/Users/keledemac/spot detect"
+cd "/Users/keledemac/spot detect/spot"
 conda activate tf-metal   # Apple Metal GPU
 pip install -r requirements.txt
 ```

@@ -22,7 +22,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import tensorflow as tf
-from tensorflow.keras.preprocessing.sequence import pad_sequences
 
 import spot_common as sc
 
@@ -45,17 +44,10 @@ def saliency_map(model, x: np.ndarray) -> np.ndarray:
 
 
 def model_input_and_mask(name: str) -> tuple[np.ndarray, np.ndarray, int]:
-    flux, mask = sc.load_flux_mask(name)
-    x, shift = sc.preprocess_flux(flux)
-    mask_rolled = np.roll(mask, shift)
-    # pad mask to SEQ_LEN to match padded input
-    if len(mask_rolled) < sc.SEQ_LEN:
-        mask_pad = np.zeros(sc.SEQ_LEN, dtype=bool)
-        mask_pad[: len(mask_rolled)] = mask_rolled
-    else:
-        mask_pad = mask_rolled[: sc.SEQ_LEN]
-    x_pad = pad_sequences([x], maxlen=sc.SEQ_LEN, padding="post", dtype="float32")[0]
-    return x_pad, mask_pad, shift
+    _, mask = sc.load_flux_mask(name)
+    x, shift = sc.classifier_window(name)
+    mask_w = sc.center_window(np.roll(mask.astype(np.float32), shift)[:, None])[:, 0] > 0.5
+    return x, mask_w, shift
 
 
 def pick_fps(part: pd.DataFrame, n: int) -> pd.DataFrame:

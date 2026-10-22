@@ -10,10 +10,15 @@ venv/
 .vscode/
 .DS_Store
 
-# Training outputs (keep the two shipped models)
+# Training outputs (keep shipped models)
 *.keras
-!best_model.keras
-!unet_model.keras
+!**/best_model.keras
+!**/unet_model.keras
+!**/unet_synth_multi.keras
+!**/unet_synth_multi_k411_64.keras
+*_windows.npz
+*_bin5.npz
+k411_catalogue_windows.npz
 model_config.json
 edge_pipeline_config.json
 predictions.csv
@@ -21,7 +26,7 @@ figures/
 error_analysis/figures/
 
 # Data (OneDrive / local)
-dataset/metadata.csv
-dataset/metadata-checkpoint.csv
-dataset/lightcurves/
-dataset/masks/
+**/dataset/metadata.csv
+**/dataset/metadata-checkpoint.csv
+**/dataset/lightcurves/
+**/dataset/masks/

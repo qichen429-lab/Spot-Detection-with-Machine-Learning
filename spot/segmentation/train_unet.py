@@ -19,12 +19,20 @@ from tensorflow.keras.layers import (
 )
 from tensorflow.keras.models import Model
 
-from segmentation_data import DATASET, PROJECT, load_segmentation_data
+from segmentation_data import (
+    DATASET,
+    PROJECT,
+    FluxNoiseSequence,
+    load_segmentation_data,
+)
 
 MODEL_OUT = PROJECT / "unet_model.keras"
+MODEL_BACKUP = PROJECT / "unet_model_prev.keras"
 MAX_LEVEL = 10
-EPOCHS = 40
+EPOCHS = 50
 BATCH_SIZE = 32
+VAL_FRAC = 0.15
+SEED = 42
 
 gpus = tf.config.list_physical_devices("GPU")
 if gpus:
@@ -43,8 +51,8 @@ def soft_jaccard_loss(y_true, y_pred, smooth=1e-6):
     return 1.0 - (intersection + smooth) / (union + smooth)
 
 
-def tversky_loss(y_true, y_pred, alpha=0.3, beta=0.7, smooth=1e-6):
-    """Penalize false negatives more — better for thin transit masks."""
+def tversky_loss(y_true, y_pred, alpha=0.2, beta=0.85, smooth=1e-6):
+    """Penalize false negatives more — better for thin transit masks / recall."""
     y_true = K.cast(y_true, y_pred.dtype)
     y_true_f = K.flatten(y_true)
     y_pred_f = K.flatten(y_pred)
@@ -171,22 +179,33 @@ def build_unet(input_len=200, n_channels=2):
 
 
 if __name__ == "__main__":
+    import shutil
+
+    from sklearn.model_selection import train_test_split
+
+    if MODEL_OUT.exists():
+        shutil.copy2(MODEL_OUT, MODEL_BACKUP)
+        print(f"backed up {MODEL_OUT.name} -> {MODEL_BACKUP.name}")
+
     x, y, meta = load_segmentation_data(DATASET, max_level=MAX_LEVEL)
     print(f"training levels 0~{MAX_LEVEL}, samples={len(meta)}, X={x.shape}, Y={y.shape}")
+
+    x_tr, x_va, y_tr, y_va = train_test_split(
+        x, y, test_size=VAL_FRAC, random_state=SEED, shuffle=True
+    )
+    train_seq = FluxNoiseSequence(x_tr, y_tr, batch_size=BATCH_SIZE, shuffle=True, seed=SEED)
 
     model = build_unet(n_channels=x.shape[-1])
     model.summary()
     model.fit(
-        x,
-        y,
-        validation_split=0.15,
+        train_seq,
+        validation_data=(x_va, y_va),
         epochs=EPOCHS,
-        batch_size=BATCH_SIZE,
         callbacks=[
             EarlyStopping(
                 monitor="val_soft_jaccard_metric",
                 mode="max",
-                patience=8,
+                patience=10,
                 restore_best_weights=True,
             ),
             ReduceLROnPlateau(
@@ -197,7 +216,7 @@ if __name__ == "__main__":
                 min_lr=1e-5,
             ),
             ModelCheckpoint(
-                MODEL_OUT,
+                str(MODEL_OUT),
                 monitor="val_soft_jaccard_metric",
                 mode="max",
                 save_best_only=True,
